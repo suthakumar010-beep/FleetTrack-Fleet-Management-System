@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard | FleetTrack</title>
+
+    <link rel="stylesheet" href="driver-portal.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="dashboard-page">
+
+    <header class="driver-header">
+        <div class="driver-logo">
+            <i class="fa-solid fa-truck-fast"></i>
+            FleetTrack
+        </div>
+
+        <div class="driver-header-right">
+            <span id="driverWelcome">Welcome, Driver</span>
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="driver-main">
+
+        <section class="welcome-section">
+            <div>
+                <h1>Driver Dashboard</h1>
+                <p>Manage your attendance, trips and vehicle information.</p>
+            </div>
+            <div class="driver-profile-icon">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-icon attendance-icon">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div>
+                    <p>Today's Attendance</p>
+                    <h2 id="todayAttendance">Loading...</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon trip-icon">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <p>Total Trips</p>
+                    <h2 id="totalTrips">0</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon ongoing-icon">
+                    <i class="fa-solid fa-truck"></i>
+                </div>
+                <div>
+                    <p>Ongoing Trips</p>
+                    <h2 id="ongoingTrips">0</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon vehicle-icon">
+                    <i class="fa-solid fa-truck-moving"></i>
+                </div>
+                <div>
+                    <p>Available Vehicles</p>
+                    <h2 id="availableVehicles">0</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="dashboard-section">
+            <h2><i class="fa-solid fa-calendar-days"></i> My Attendance</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable">
+                        <tr>
+                            <td colspan="5">Loading attendance...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2><i class="fa-solid fa-route"></i> My Assigned Trips</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Trip ID</th>
+                            <th>Vehicle</th>
+                            <th>Source</th>
+                            <th>Destination</th>
+                            <th>Start Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tripsTable">
+                        <tr>
+                            <td colspan="6">Loading trips...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2><i class="fa-solid fa-truck"></i> Available Vehicles</h2>
+
+            <div id="availableVehiclesList" class="vehicle-grid">
+                <p>Loading vehicles...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="driver-portal.js"></script>
+</body>
+</html>

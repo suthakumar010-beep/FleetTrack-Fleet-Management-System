@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetTrack | Admin Login</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            text-align: center;
+            color: #2563eb;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #172b4d;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: center;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0 12px;
+        }
+
+        .input-box i {
+            color: #64748b;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 10px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .toggle-password {
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #loginMessage {
+            margin: 15px 0;
+            text-align: center;
+            font-size: 14px;
+            color: #dc2626;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <div class="logo">
+            <i class="fa-solid fa-truck-fast"></i>
+            FleetTrack
+        </div>
+
+        <h2>Admin Login</h2>
+        <p class="subtitle">Sign in to manage your fleet</p>
+
+        <form id="adminLoginForm">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-box">
+                    <i class="fa-solid fa-user"></i>
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Enter admin username"
+                        required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter password"
+                        required>
+
+                    <i class="fa-solid fa-eye toggle-password"
+                        id="togglePassword"></i>
+                </div>
+            </div>
+
+            <p id="loginMessage"></p>
+
+            <button type="submit" id="loginBtn">
+                Login <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </form>
+
+        <div class="footer">
+            Driver?
+            <a href="driver-login.html">Driver Login</a>
+        </div>
+
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:3000/api";
+
+        const loginForm = document.getElementById("adminLoginForm");
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        if (sessionStorage.getItem("adminToken")) {
+            window.location.href = "index.html";
+        }
+
+        togglePassword.addEventListener("click", () => {
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            togglePassword.classList.toggle("fa-eye");
+            togglePassword.classList.toggle("fa-eye-slash");
+        });
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value.trim();
+
+            const password = passwordInput.value;
+
+            const message =
+                document.getElementById("loginMessage");
+
+            const loginBtn =
+                document.getElementById("loginBtn");
+
+            message.textContent = "";
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Logging in...";
+
+            try {
+                const response = await fetch(
+                    `${API_BASE}/admin-auth/login`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username,
+                            password
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || data.success === false) {
+                    throw new Error(
+                        data.message || "Admin login failed"
+                    );
+                }
+
+                if (!data.token) {
+                    throw new Error("Login token was not received");
+                }
+
+                sessionStorage.setItem("adminToken", data.token);
+
+                sessionStorage.setItem(
+                    "adminInfo",
+                    JSON.stringify(data.admin || data.user || {
+                        username
+                    })
+                );
+
+                window.location.href = "index.html";
+
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML =
+                    'Login <i class="fa-solid fa-arrow-right"></i>';
+            }
+        });
+    </script>
+
+</body>
+</html>

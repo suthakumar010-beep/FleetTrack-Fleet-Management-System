@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FleetTrack Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+         
+</head>
+
+<body>
+
+
+
+
+<!-- =========================================
+     FLEETTRACK LOADER
+========================================= -->
+
+<div id="pageLoader" class="page-loader">
+    <div class="loader-content">
+
+        <div class="truck-loader">
+            <i class="fas fa-truck-moving"></i>
+        </div>
+
+        <div class="loader-track">
+            <span class="loader-line"></span>
+        </div>
+
+        <h2>FleetTrack</h2>
+
+        <p id="loaderText">Loading fleet data...</p>
+
+        <div class="loader-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- =========================================
+     APP CONTAINER
+========================================= -->
+
+<div class="app-container">
+
+
+    <!-- =====================================
+         SIDEBAR
+    ====================================== -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-truck-fast"></i>
+            FleetTrack
+        </div>
+
+        <p class="menu-heading">MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="index.html" class="nav-link active">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </a>
+
+            <a href="vehicles.html" class="nav-link">
+                <i class="fa-solid fa-truck"></i>
+                Vehicles
+            </a>
+
+            <a href="drivers.html" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                Drivers
+            </a>
+
+            <a href="trips.html" class="nav-link">
+                <i class="fa-solid fa-route"></i>
+                Trips
+            </a>
+<a href="gps.html" class="nav-link">
+    <i class="fa-solid fa-location-dot"></i>
+    <span>GPS Tracking</span>
+</a>
+<a href="attendance.html" class="nav-link">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Attendance</span>
+</a>
+
+        </nav>
+
+
+        <!-- SIDEBAR PROFILE -->
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-profile">
+
+                <div class="profile-avatar">
+                    FM
+                </div>
+
+                <div>
+                    <strong>Fleet Admin</strong>
+                    <small>Administrator</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="main-content">
+
+
+        <!-- =================================
+             TOPBAR
+        ================================== -->
+
+        <header class="topbar">
+
+            <!-- Mobile menu button -->
+
+            <button id="menuBtn" class="menu-btn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+
+            <!-- Page heading -->
+
+            <div class="page-heading">
+
+                <h1>Dashboard</h1>
+
+                <p>Manage your fleet operations</p>
+
+            </div>
+
+
+            <!-- Topbar right -->
+
+            <div class="topbar-right">
+
+
+                <!-- DATE -->
+
+                <div class="date-display" id="today"></div>
+
+
+                <!-- =================================
+                     NOTIFICATION BELL
+                ================================== -->
+
+                <div class="notification-wrapper">
+
+                    <button
+                        class="notification-bell"
+                        id="notificationBell"
+                        type="button"
+                        aria-label="Notifications"
+                        aria-expanded="false"
+                        aria-controls="notificationPanel">
+
+                        <i class="fa-solid fa-bell"></i>
+
+                        <span
+                            class="notification-badge"
+                            id="notificationBadge">
+                            0
+                        </span>
+
+                    </button>
+
+
+                    <!-- NOTIFICATION PANEL -->
+
+                    <div
+                        class="notification-panel"
+                        id="notificationPanel">
+
+                        <!-- PANEL HEADER -->
+
+                        <div class="notification-panel-header">
+
+                            <div>
+
+                                <h3>Fleet Alerts</h3>
+
+                                <p>
+                                    Vehicle, driver &amp; trip reminders
+                                </p>
+
+                            </div>
+
+                            <button
+                                id="markAllReadBtn"
+                                class="notification-action"
+                                type="button">
+
+                                Mark all read
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- NOTIFICATION LIST -->
+
+                        <div
+                            class="notification-list"
+                            id="notificationList">
+
+                            <div class="empty-state">
+                                Loading notifications...
+                            </div>
+
+                        </div>
+
+
+                        <!-- PANEL FOOTER -->
+
+                        <div class="notification-panel-footer">
+
+                            <button
+                                id="clearNotificationsBtn"
+                                type="button">
+
+                                Clear notifications
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     REFRESH BUTTON
+                ================================== -->
+
+                <button
+                    class="refresh-btn"
+                    id="refreshBtn"
+                    type="button">
+
+                    <i class="fa-solid fa-rotate"></i>
+                    Refresh
+
+                </button>
+<button
+    class="refresh-btn"
+    id="adminLogoutBtn"
+    type="button">
+
+    <i class="fa-solid fa-right-from-bracket"></i>
+    Logout
+
+</button>
+            </div>
+
+        </header>
+
+
+        <!-- =====================================
+             DASHBOARD CONTENT
+        ====================================== -->
+
+        <section class="content-section">
+
+
+            <!-- =================================
+                 PRIMARY STAT CARDS
+            ================================== -->
+
+            <div class="stats-grid">
+
+
+                <!-- TOTAL VEHICLES -->
+
+                <a href="vehicles.html" class="stat-card">
+
+                    <div class="stat-icon vehicles-icon">
+                        <i class="fa-solid fa-truck"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Total Vehicles</p>
+
+                        <h2 id="totalVehicles">0</h2>
+
+                        <small>Fleet inventory</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- TOTAL DRIVERS -->
+
+                <a href="drivers.html" class="stat-card">
+
+                    <div class="stat-icon drivers-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Total Drivers</p>
+
+                        <h2 id="totalDrivers">0</h2>
+
+                        <small>Registered drivers</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- TOTAL TRIPS -->
+
+                <a href="trips.html" class="stat-card">
+
+                    <div class="stat-icon trips-icon">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Total Trips</p>
+
+                        <h2 id="totalTrips">0</h2>
+
+                        <small>Trip records</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- ACTIVE TRIPS -->
+
+                <a href="trips.html?status=ongoing" class="stat-card">
+
+                    <div class="stat-icon active-icon">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Active Trips</p>
+
+                        <h2 id="activeTrips">0</h2>
+
+                        <small>Currently running</small>
+
+                    </div>
+
+                </a>
+ <a href="gps.html" class="nav-link">
+    <i class="fa-solid fa-location-dot"></i>
+    <span>GPS Tracking</span>
+</a>
+
+            </div>
+           
+
+            <!-- =================================
+                 SECONDARY STAT CARDS
+            ================================== -->
+
+            <div class="stats-grid secondary-stats">
+
+
+                <!-- AVAILABLE DRIVERS -->
+
+                <a
+                    href="drivers.html?status=available"
+                    class="stat-card">
+
+                    <div class="stat-icon drivers-icon">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Available Drivers</p>
+
+                        <h2 id="availableDrivers">0</h2>
+
+                        <small>Ready for assignment</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- AVAILABLE VEHICLES -->
+
+                <a
+                    href="vehicles.html?status=available"
+                    class="stat-card">
+
+                    <div class="stat-icon available-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Available Vehicles</p>
+
+                        <h2 id="availableVehicles">0</h2>
+
+                        <small>Ready for assignment</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- MAINTENANCE VEHICLES -->
+
+                <a
+                    href="vehicles.html?status=maintenance"
+                    class="stat-card">
+
+                    <div class="stat-icon maintenance-icon">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Maintenance</p>
+
+                        <h2 id="maintenanceVehicles">0</h2>
+
+                        <small>Under maintenance</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- COMPLETED TRIPS -->
+
+                <a
+                    href="trips.html?status=completed"
+                    class="stat-card">
+
+                    <div class="stat-icon completed-icon">
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Completed Trips</p>
+
+                        <h2 id="completedTrips">0</h2>
+
+                        <small>Finished trips</small>
+
+                    </div>
+
+                </a>
+
+
+                <!-- SCHEDULED TRIPS -->
+
+                <a
+                    href="trips.html?status=scheduled"
+                    class="stat-card">
+
+                    <div class="stat-icon pending-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+
+                    <div class="stat-info">
+
+                        <p>Scheduled Trips</p>
+
+                        <h2 id="pendingTrips">0</h2>
+
+                        <small>Upcoming trips</small>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- =================================
+                 RECENT TRIPS TABLE
+            ================================== -->
+
+            <div class="table-card">
+
+
+                <!-- TABLE HEADER -->
+
+                <div class="table-card-header">
+
+                    <div>
+
+                        <h2>Recent Trips</h2>
+
+                        <p>Latest fleet trip activities</p>
+
+                    </div>
+
+                    <a href="trips.html" class="view-all-btn">
+
+                        View All
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                <!-- TABLE -->
+
+                <div class="table-responsive">
+
+                    <table class="data-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Trip ID</th>
+                                <th>Vehicle</th>
+                                <th>Driver</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Date</th>
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="recentTripsTable">
+
+                            <tr>
+
+                                <td
+                                    colspan="7"
+                                    class="empty-state">
+
+                                    Loading trips...
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================================
+     TOAST MESSAGE
+========================================= -->
+
+<div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite">
+
+</div>
+
+
+<!-- =========================================
+     JAVASCRIPT
+========================================= -->
+
+<script src="script.js"></script>
+<script>
+    const adminToken = sessionStorage.getItem("adminToken");
+
+    if (!adminToken) {
+        window.location.replace("admin-login.html");
+    }
+</script>
+
+</body>
+</html>

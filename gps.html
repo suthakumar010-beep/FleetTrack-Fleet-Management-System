@@ -1,0 +1,869 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetTrack | GPS Tracking</title>
+   
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- Leaflet Map CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        /* =========================================
+   GPS PAGE BASE
+========================================= */
+
+/* GPS MAIN CONTENT */
+.gps-main-content {
+    width: calc(100% - 250px);
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: 250px;
+    padding: 25px;
+    box-sizing: border-box;
+}
+    body.gps-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #f5f7fb;
+}
+
+        .gps-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .gps-page-header h1 {
+            color: #172b4d;
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .gps-page-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .gps-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gps-refresh-btn {
+            border: none;
+            background: #075ed5;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .gps-refresh-btn:hover {
+            background: #0649a7;
+            transform: translateY(-1px);
+        }
+
+        .gps-refresh-btn i {
+            margin-right: 7px;
+        }
+
+        /* GPS STAT CARDS */
+
+        .gps-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .gps-stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .gps-stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .gps-stat-icon.blue {
+            background: #e1ebff;
+            color: #075ed5;
+        }
+
+        .gps-stat-icon.green {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .gps-stat-icon.red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .gps-stat-icon.orange {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .gps-stat-info h3 {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .gps-stat-info p {
+            font-size: 26px;
+            font-weight: 700;
+            color: #172b4d;
+        }
+
+        /* GPS MAIN LAYOUT */
+
+        .gps-main-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 350px;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .gps-map-container {
+            background: white;
+            border-radius: 14px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .gps-map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .gps-map-header h2 {
+            font-size: 18px;
+            color: #172b4d;
+        }
+
+        .gps-live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .gps-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: gpsPulse 1.5s infinite;
+        }
+
+        @keyframes gpsPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+            }
+
+            70% {
+                box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        #gpsMap {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* VEHICLE SIDEBAR */
+
+        .gps-vehicle-panel {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            max-height: 680px;
+        }
+
+        .gps-vehicle-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .gps-vehicle-panel-header h2 {
+            font-size: 18px;
+            color: #172b4d;
+        }
+
+        .gps-vehicle-count {
+            background: #e1ebff;
+            color: #075ed5;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .gps-search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .gps-search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        #gpsVehicleSearch {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #gpsVehicleSearch:focus {
+            border-color: #075ed5;
+            box-shadow: 0 0 0 3px rgba(7, 94, 213, 0.1);
+        }
+
+        #gpsVehicleList {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 4px;
+        }
+
+        .gps-vehicle-item {
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #ffffff;
+        }
+
+        .gps-vehicle-item:hover {
+            border-color: #075ed5;
+            background: #f8fbff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(7, 94, 213, 0.08);
+        }
+
+        .gps-vehicle-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .gps-vehicle-item h4 {
+            color: #172b4d;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .gps-status-badge {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .gps-status-badge.moving {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .gps-status-badge.stopped {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .gps-vehicle-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .gps-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .gps-detail span {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .gps-detail strong {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .gps-vehicle-driver {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #f1f5f9;
+            margin-top: 12px;
+            padding-top: 12px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .gps-vehicle-driver i {
+            color: #075ed5;
+        }
+
+        .gps-empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #94a3b8;
+        }
+
+        .gps-empty-state i {
+            font-size: 35px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* CUSTOM MAP MARKER */
+
+        .gps-custom-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .gps-marker-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gps-marker-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            color: white;
+            font-size: 15px;
+        }
+
+        .gps-marker-icon.moving {
+            background: #16a34a;
+        }
+
+        .gps-marker-icon.stopped {
+            background: #dc2626;
+        }
+
+        .gps-marker-label {
+            margin-top: 4px;
+            background: white;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #172b4d;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+            white-space: nowrap;
+        }
+
+        /* MAP POPUP */
+
+        .gps-popup {
+            min-width: 190px;
+        }
+
+        .gps-popup h3 {
+            color: #172b4d;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .gps-popup-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            margin: 7px 0;
+        }
+
+        .gps-popup-row span {
+            color: #64748b;
+        }
+
+        .gps-popup-row strong {
+            color: #172b4d;
+        }
+
+        /* FOOTER */
+
+        .gps-page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px 5px;
+            margin-top: 15px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1200px) {
+            .gps-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gps-main-layout {
+                grid-template-columns: minmax(0, 1fr) 320px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .gps-main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .gps-vehicle-panel {
+                max-height: 500px;
+            }
+
+            #gpsMap {
+                height: 480px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .gps-page {
+                padding: 15px;
+            }
+
+            .gps-page-header h1 {
+                font-size: 23px;
+            }
+
+            .gps-stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .gps-stat-card {
+                padding: 16px;
+            }
+
+            #gpsMap {
+                height: 380px;
+            }
+
+            .gps-map-container {
+                padding: 10px;
+            }
+
+            .gps-header-actions {
+                width: 100%;
+            }
+
+            .gps-refresh-btn {
+                width: 100%;
+            }
+        }
+        /* =========================================
+   GPS - FLEETTRACK SHARED SIDEBAR
+========================================= */
+
+.gps-page .sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #172b4d;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.gps-page .logo {
+    padding: 26px 22px;
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+}
+
+.gps-page .logo i {
+    color: #60a5fa;
+    margin-right: 8px;
+}
+
+.gps-page .menu-heading {
+    padding: 12px 22px;
+    color: #94a3b8;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.gps-page .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 12px;
+}
+
+.gps-page .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border-radius: 9px;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.gps-page .nav-link i {
+    width: 20px;
+}
+
+.gps-page .nav-link:hover,
+.gps-page .nav-link.active {
+    color: white;
+    background: #2563eb;
+}
+
+
+
+
+
+
+
+
+    </style>
+</head>
+
+<body class="gps-page">
+
+<!-- FLEETTRACK MAIN SIDEBAR -->
+
+<!-- FLEETTRACK SIDEBAR -->
+ 
+<!-- FLEETTRACK SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="logo">
+        <i class="fa-solid fa-truck-fast"></i>
+        FleetTrack
+    </div>
+
+    <div class="menu-heading">MENU</div>
+
+    <nav class="sidebar-nav">
+
+        <a href="index.html" class="nav-link">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="vehicles.html" class="nav-link">
+            <i class="fa-solid fa-truck"></i>
+            <span>Vehicles</span>
+        </a>
+
+        <a href="drivers.html" class="nav-link">
+            <i class="fa-solid fa-users"></i>
+            <span>Drivers</span>
+        </a>
+
+        <a href="trips.html" class="nav-link">
+            <i class="fa-solid fa-route"></i>
+            <span>Trips</span>
+        </a>
+
+        <a href="gps.html" class="nav-link active">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>GPS Tracking</span>
+        </a>
+
+        <a href="attendance.html" class="nav-link ">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Attendance</span>
+        </a>
+
+    </nav>
+
+</aside>
+
+
+
+
+
+    <!-- =========================================
+         GPS TRACKING PAGE
+    ========================================== -->
+
+  <main class="gps-main-content">
+
+        <!-- PAGE HEADER -->
+        
+<header class="gps-page-header">
+    <div>
+        <h1>
+            <i class="fa-solid fa-location-dot"></i>
+            GPS Tracking
+        </h1>
+
+        <p>Monitor and track your fleet vehicles in real time</p>
+    </div>
+
+    <div class="gps-header-actions">
+        <button class="gps-refresh-btn" id="gpsRefreshBtn" type="button">
+            <i class="fa-solid fa-rotate"></i>
+            Refresh Locations
+        </button>
+    </div>
+</header>
+
+
+        <!-- =========================================
+             GPS STATISTICS
+        ========================================== -->
+
+        <section class="gps-stats-grid">
+
+            <!-- TOTAL VEHICLES -->
+            <div class="gps-stat-card">
+
+                <div class="gps-stat-icon blue">
+                    <i class="fa-solid fa-truck"></i>
+                </div>
+
+                <div class="gps-stat-info">
+                    <h3>Total Vehicles</h3>
+                    <p id="gpsTotalVehicles">0</p>
+                </div>
+
+            </div>
+
+
+            <!-- MOVING VEHICLES -->
+            <div class="gps-stat-card">
+
+                <div class="gps-stat-icon green">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+
+                <div class="gps-stat-info">
+                    <h3>Moving Vehicles</h3>
+                    <p id="gpsMovingVehicles">0</p>
+                </div>
+
+            </div>
+
+
+            <!-- STOPPED VEHICLES -->
+            <div class="gps-stat-card">
+
+                <div class="gps-stat-icon red">
+                    <i class="fa-solid fa-circle-stop"></i>
+                </div>
+
+                <div class="gps-stat-info">
+                    <h3>Stopped Vehicles</h3>
+                    <p id="gpsStoppedVehicles">0</p>
+                </div>
+
+            </div>
+
+
+            <!-- TRACKED VEHICLES -->
+            <div class="gps-stat-card">
+
+                <div class="gps-stat-icon orange">
+                    <i class="fa-solid fa-satellite"></i>
+                </div>
+
+                <div class="gps-stat-info">
+                    <h3>Tracked Vehicles</h3>
+                    <p id="gpsTrackedVehicles">0</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             GPS MAP + VEHICLE LIST
+        ========================================== -->
+
+        <section class="gps-main-layout">
+
+            <!-- MAP -->
+            <div class="gps-map-container">
+
+                <div class="gps-map-header">
+
+                    <h2>
+                        <i class="fa-solid fa-map"></i>
+                        Live Vehicle Map
+                    </h2>
+
+                    <div class="gps-live-indicator">
+                        <span class="gps-live-dot"></span>
+                        GPS Simulation Active
+                    </div>
+
+                </div>
+
+                <div id="gpsMap"></div>
+
+            </div>
+
+
+            <!-- VEHICLE SIDEBAR -->
+            <aside class="gps-vehicle-panel">
+
+                <div class="gps-vehicle-panel-header">
+
+                    <h2>
+                        <i class="fa-solid fa-truck"></i>
+                        Vehicles
+                    </h2>
+
+                    <span
+                        class="gps-vehicle-count"
+                        id="gpsVehicleCount">
+                        0 Vehicles
+                    </span>
+
+                </div>
+
+
+                <!-- SEARCH -->
+                <div class="gps-search-box">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="search"
+                        id="gpsVehicleSearch"
+                        placeholder="Search vehicle number..."
+                        autocomplete="off">
+
+                </div>
+
+
+                <!-- VEHICLE LIST -->
+                <div id="gpsVehicleList">
+
+                    <div class="gps-empty-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Loading GPS vehicles...</p>
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="gps-page-footer">
+
+            <span>
+                FleetTrack GPS Monitoring System
+            </span>
+
+            <span>
+                Simulated GPS coordinates for demonstration
+            </span>
+
+        </footer>
+
+    </main>
+
+
+    <!-- =========================================
+         LEAFLET MAP JS
+    ========================================== -->
+<script>
+    const adminToken = sessionStorage.getItem("adminToken");
+
+    if (!adminToken) {
+        window.location.replace("admin-login.html");
+    }
+</script>
+   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/gps.js"></script>
+</body>
+</html>

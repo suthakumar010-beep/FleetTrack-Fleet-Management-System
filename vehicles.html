@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetTrack Vehicles</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+
+
+    <div id="pageLoader" class="page-loader"></div>
+    <p id="loaderText">Loading fleet data...</p>
+<div class="app-container">
+    <aside class="sidebar" id="sidebar">
+        <div class="logo"><i class="fa-solid fa-truck-fast"></i> FleetTrack</div>
+        <p class="menu-heading">MENU</p>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="vehicles.html" class="nav-link active"><i class="fa-solid fa-truck"></i> Vehicles</a>
+            <a href="drivers.html" class="nav-link"><i class="fa-solid fa-users"></i> Drivers</a>
+            <a href="trips.html" class="nav-link"><i class="fa-solid fa-route"></i> Trips</a>
+            <a href="gps.html" class="nav-link">
+    <i class="fa-solid fa-location-dot"></i>
+    <span>GPS Tracking</span>
+</a>
+<a href="attendance.html" class="nav-link">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Attendance</span>
+</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="admin-profile"><div class="profile-avatar">FM</div><div><strong>Fleet Admin</strong><small>Administrator</small></div></div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button id="menuBtn" class="menu-btn"><i class="fa-solid fa-bars"></i></button>
+            <div class="page-heading"><h1>Vehicles</h1><p>Track and manage fleet vehicles</p></div>
+            <div class="topbar-right">
+                <div class="date-display" id="today"></div>
+                <button class="refresh-btn" id="refreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+        </header>
+
+        <section class="content-section">
+            <div class="table-card">
+                <div class="table-card-header">
+                    <div><h2>Vehicle Management</h2><p>Add, edit and manage all vehicle records</p></div>
+                    <button class="primary-btn" id="addVehicleBtn"><i class="fa-solid fa-plus"></i> Add Vehicle</button>
+                </div>
+
+                <div class="table-controls">
+                    <input id="vehicleSearch" type="search" placeholder="Search vehicles...">
+                   <select id="vehicleStatusFilter">
+    <option value="all">All Statuses</option>
+    <option value="Available">Available</option>
+    <option value="On Trip">On Trip</option>
+    <option value="Maintenance">Maintenance</option>
+</select>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                       <thead>
+    <tr>
+        <th>ID</th>
+        <th>Vehicle Number</th>
+        <th>Model</th>
+        <th>Type</th>
+        <th>Capacity</th>
+        <th>Cost / KM</th>
+        <th>Status</th>
+        <th>Next Service</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+
+<tbody id="vehiclesTable">
+    <tr>
+        <td colspan="9" class="empty-state">Loading vehicles...</td>
+    </tr>
+</tbody>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- CRUD MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div><h2 id="modalTitle">Add Vehicle</h2><p>Enter vehicle details</p></div>
+            <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="recordForm">
+            <div id="modalFields"></div>
+            <div class="modal-footer">
+               <button type="button" class="cancel-btn" onclick="closeModal()">
+    Cancel
+</button>
+                <button type="submit" class="btn-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<script>
+    const adminToken = sessionStorage.getItem("adminToken");
+
+    if (!adminToken) {
+        window.location.replace("admin-login.html");
+    }
+</script>
+<script src="script.js"></script>
+</body>
+</html>

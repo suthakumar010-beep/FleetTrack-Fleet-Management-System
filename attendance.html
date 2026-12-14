@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FleetTrack | Driver Attendance</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+</head>
+
+<body class="attendance-page">
+
+    <!-- ==========================================
+         SIDEBAR
+    ========================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-truck-fast"></i>
+            FleetTrack
+        </div>
+
+        <div class="menu-heading">MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-gauge"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="vehicles.html" class="nav-link">
+                <i class="fa-solid fa-truck"></i>
+                <span>Vehicles</span>
+            </a>
+
+            <a href="drivers.html" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Drivers</span>
+            </a>
+
+            <a href="trips.html" class="nav-link">
+                <i class="fa-solid fa-route"></i>
+                <span>Trips</span>
+            </a>
+
+            <a href="gps.html" class="nav-link">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>GPS Tracking</span>
+            </a>
+
+            <a href="attendance.html" class="nav-link active">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ==========================================
+         MAIN CONTENT
+    ========================================== -->
+
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Driver Attendance</h1>
+                <p>Track and manage daily driver attendance</p>
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-outline"
+                id="refreshAttendance"
+            >
+                <i class="fa-solid fa-rotate"></i>
+                Refresh
+            </button>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <!-- ======================================
+                 ATTENDANCE SUMMARY
+            ====================================== -->
+
+            <div class="stats-grid">
+
+                <!-- Total Drivers -->
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+
+                    <div>
+                        <p>Total Drivers</p>
+                        <h2 id="totalDrivers">0</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- Present -->
+                <div class="stat-card">
+
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+
+                    <div>
+                        <p>Present</p>
+                        <h2 id="presentCount">0</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- Absent -->
+                <div class="stat-card">
+
+                    <div class="stat-icon red">
+                        <i class="fa-solid fa-user-xmark"></i>
+                    </div>
+
+                    <div>
+                        <p>Absent</p>
+                        <h2 id="absentCount">0</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- Leave -->
+                <div class="stat-card">
+
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-calendar-minus"></i>
+                    </div>
+
+                    <div>
+                        <p>On Leave</p>
+                        <h2 id="leaveCount">0</h2>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================
+                 ATTENDANCE MANAGEMENT
+            ====================================== -->
+
+            <div class="content-card">
+
+                <!-- Section Header -->
+                <div class="section-header">
+
+                    <div>
+                        <h2>Attendance Management</h2>
+                        <p>Mark and manage driver attendance records</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="addAttendanceBtn"
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                        Mark Attendance
+                    </button>
+
+                </div>
+
+
+                <!-- ==================================
+                     SEARCH AND FILTERS
+                ================================== -->
+
+                <div class="filter-bar">
+
+                    <input
+                        type="text"
+                        id="attendanceSearch"
+                        placeholder="Search drivers..."
+                        autocomplete="off"
+                    >
+
+                    <input
+                        type="date"
+                        id="attendanceDate"
+                        aria-label="Filter by attendance date"
+                    >
+
+                    <select
+                        id="attendanceStatusFilter"
+                        aria-label="Filter by attendance status"
+                    >
+                        <option value="">All Statuses</option>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Leave">Leave</option>
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     ATTENDANCE TABLE
+                ================================== -->
+
+                <div class="table-container">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Driver Name</th>
+                                <th>Date</th>
+                                <th>Check In</th>
+                                <th>Check Out</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="attendanceTable">
+
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    <i class="fa-solid fa-spinner fa-spin"></i>
+                                    Loading attendance records...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==========================================
+         MARK ATTENDANCE MODAL
+    ========================================== -->
+
+    <div
+        class="modal-overlay"
+        id="attendanceModalOverlay"
+    >
+
+        <div class="modal">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+
+                <div>
+                    <h2 id="attendanceModalTitle">
+                        Mark Attendance
+                    </h2>
+
+                    <p>Enter driver attendance details</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="modal-close"
+                    id="closeAttendanceModal"
+                    aria-label="Close modal"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+
+            <!-- Attendance Form -->
+            <form id="attendanceForm">
+
+                <input
+                    type="hidden"
+                    id="attendanceId"
+                >
+
+
+                <!-- Driver Selection -->
+                <div class="form-group">
+
+                    <label for="attendanceDriver">
+                        Select Driver
+                    </label>
+
+                    <select id="attendanceDriver" required>
+
+                        <option value="">Select Driver</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Attendance Date -->
+                <div class="form-group">
+
+                    <label for="attendanceFormDate">
+                        Attendance Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="attendanceFormDate"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Attendance Status -->
+                <div class="form-group">
+
+                    <label for="attendanceFormStatus">
+                        Attendance Status
+                    </label>
+
+                    <select
+                        id="attendanceFormStatus"
+                        required
+                    >
+
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Leave">Leave</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Check In / Check Out -->
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="checkIn">
+                            Check In
+                        </label>
+
+                        <input
+                            type="time"
+                            id="checkIn"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="checkOut">
+                            Check Out
+                        </label>
+
+                        <input
+                            type="time"
+                            id="checkOut"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Remarks -->
+                <div class="form-group">
+
+                    <label for="attendanceRemarks">
+                        Remarks
+                    </label>
+
+                    <textarea
+                        id="attendanceRemarks"
+                        rows="3"
+                        placeholder="Enter remarks (optional)"
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-outline"
+                        id="cancelAttendance"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="saveAttendanceBtn"
+                    >
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Attendance
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         TOAST MESSAGE
+    ========================================== -->
+
+    <div
+        id="attendanceToast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <!-- ==========================================
+         JAVASCRIPT
+    ========================================== -->
+<script src="script.js"></script>
+    
+
+</body>
+
+</html>

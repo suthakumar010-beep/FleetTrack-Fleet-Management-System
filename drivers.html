@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FleetTrack | Drivers</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+</head>
+
+<body>
+
+    <div id="pageLoader" class="page-loader"></div>
+    <p id="loaderText">Loading fleet data...</p>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <i class="fa-solid fa-truck-fast"></i>
+                FleetTrack
+            </div>
+
+            <p class="menu-heading">MENU</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="index.html" class="nav-link">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Dashboard
+                </a>
+
+                <a href="vehicles.html" class="nav-link">
+                    <i class="fa-solid fa-truck"></i>
+                    Vehicles
+                </a>
+
+                <a href="drivers.html" class="nav-link active">
+                    <i class="fa-solid fa-users"></i>
+                    Drivers
+                </a>
+
+                <a href="trips.html" class="nav-link">
+                    <i class="fa-solid fa-route"></i>
+                    Trips
+                </a>
+
+                <a href="gps.html" class="nav-link">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>GPS Tracking</span>
+                </a>
+                <a href="attendance.html" class="nav-link">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Attendance</span>
+</a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="admin-profile">
+
+                    <div class="profile-avatar">FM</div>
+
+                    <div>
+                        <strong>Fleet Admin</strong>
+                        <small>Administrator</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <button
+                    id="menuBtn"
+                    class="menu-btn"
+                    type="button"
+                    aria-label="Open menu"
+                >
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="page-heading">
+                    <h1>Drivers</h1>
+                    <p>Track and manage fleet drivers</p>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="date-display" id="today"></div>
+
+                    <!-- Notification Bell -->
+                    <div class="notification-wrapper">
+
+                        <button
+                            type="button"
+                            class="notification-bell"
+                            id="notificationBell"
+                            aria-label="Notifications"
+                            aria-expanded="false"
+                        >
+                            <i class="fa-solid fa-bell"></i>
+
+                            <span
+                                class="notification-badge"
+                                id="notificationBadge"
+                            ></span>
+                        </button>
+
+                        <!-- Notification Panel -->
+                        <div
+                            class="notification-panel"
+                            id="notificationPanel"
+                        >
+
+                            <div class="notification-panel-header">
+
+                                <h3>Notifications</h3>
+
+                                <div class="notification-actions">
+
+                                    <button
+                                        type="button"
+                                        id="markAllReadBtn"
+                                    >
+                                        Mark all read
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        id="clearNotificationsBtn"
+                                    >
+                                        Clear
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                class="notification-list"
+                                id="notificationList"
+                            >
+                                <div class="notification-empty">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <p>No notifications yet.</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Refresh -->
+                    <button
+                        class="refresh-btn"
+                        id="refreshBtn"
+                        type="button"
+                    >
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- DRIVER MANAGEMENT -->
+            <section class="content-section">
+
+                <div class="table-card">
+
+                    <!-- Header -->
+                    <div class="table-card-header">
+
+                        <div>
+                            <h2>Driver Management</h2>
+                            <p>Add, edit and manage driver records</p>
+                        </div>
+
+                        <button
+                            class="primary-btn"
+                            id="addDriverBtn"
+                            type="button"
+                        >
+                            <i class="fa-solid fa-plus"></i>
+                            Add Driver
+                        </button>
+
+                    </div>
+
+                    <!-- Search and Filter -->
+                    <div class="table-controls">
+
+                        <input
+                            id="driverSearch"
+                            type="search"
+                            placeholder="Search drivers..."
+                            aria-label="Search drivers"
+                        >
+
+                        <select id="driverStatusFilter">
+                            <option value="all">All Statuses</option>
+                            <option value="Available">Available</option>
+                            <option value="On Trip">On Trip</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+
+                    </div>
+
+                    <!-- Driver Table -->
+                    <div class="table-responsive">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>License Number</th>
+                                    <th>License Expiry</th>
+                                    <th>Status</th>
+                                    <th>License Document</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="driversTable">
+
+                                <tr>
+                                    <td colspan="8" class="empty-state">
+                                        <i class="fa-solid fa-spinner fa-spin"></i>
+                                        Loading drivers...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- ADD / EDIT DRIVER MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+
+        <div class="modal-container">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2 id="modalTitle">Add Driver</h2>
+                    <p>Enter driver details</p>
+                </div>
+
+                <button
+                    class="modal-close"
+                    type="button"
+                    data-close-modal
+                    aria-label="Close modal"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <form id="recordForm">
+
+                <div id="modalFields"></div>
+
+                <div class="modal-footer">
+<button type="button" class="cancel-btn" onclick="closeModal()">
+    Cancel
+</button>
+
+                    <button
+                        type="submit"
+                        class="btn-save"
+                    >
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- DRIVER LICENSE UPLOAD MODAL -->
+    <div
+        class="modal-overlay"
+        id="licenseModalOverlay"
+    >
+
+        <div class="modal-container license-modal-container">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2>
+                        <i class="fa-solid fa-id-card"></i>
+                        Driver License
+                    </h2>
+
+                    <p id="licenseDriverName">
+                        Upload or manage driver's license document
+                    </p>
+                </div>
+
+                <button
+                    class="modal-close"
+                    type="button"
+                    data-close-license-modal
+                    aria-label="Close license modal"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <!-- Base64 License Upload Form -->
+            <form id="licenseUploadForm">
+
+                <!-- Driver ID -->
+                <input
+                    type="hidden"
+                    id="licenseDriverId"
+                    name="driverId"
+                >
+
+                <div class="license-upload-section">
+
+                    <div class="license-upload-icon">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+
+                    <h3>Upload Driving License</h3>
+
+                    <p>
+                        Select a driver's license document from your device.
+                    </p>
+
+                    <!-- File Input -->
+                    <label
+                        for="licenseFile"
+                        class="license-file-label"
+                    >
+
+                        <i class="fa-solid fa-file-arrow-up"></i>
+
+                        <span id="licenseFileName">
+                            Choose license file
+                        </span>
+
+                    </label>
+
+                    <input
+                        type="file"
+                        id="licenseFile"
+                        name="license"
+                        accept=".jpg,.jpeg,.png,.pdf,application/pdf,image/jpeg,image/png"
+                        hidden
+                    >
+
+                    <div class="license-file-info">
+
+                        <p>
+                            <i class="fa-solid fa-circle-info"></i>
+                            Supported formats: PDF, JPG, JPEG, PNG
+                        </p>
+
+                        <p>
+                            Maximum file size: 5 MB
+                        </p>
+
+                    </div>
+
+                    <!-- Base64 Conversion Status -->
+                    <p
+                        id="base64UploadStatus"
+                        class="license-file-info"
+                        aria-live="polite"
+                    >
+                        File will be converted to Base64 before upload.
+                    </p>
+
+                    <!-- Selected File Preview -->
+                    <div
+                        id="licensePreview"
+                        hidden
+                    ></div>
+
+                    <!-- Upload Button -->
+                    <button
+                        type="submit"
+                        class="primary-btn license-upload-btn"
+                        id="licenseUploadBtn"
+                    >
+                        <i class="fa-solid fa-upload"></i>
+                        Upload License
+                    </button>
+
+                </div>
+
+                <!-- Existing License Actions -->
+                <div
+                    class="existing-license-section"
+                    id="existingLicenseSection"
+                >
+
+                    <div class="existing-license-info">
+
+                        <i class="fa-solid fa-file-circle-check"></i>
+
+                        <div>
+                            <strong>Existing License</strong>
+                            <p>View the uploaded document or replace it.</p>
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="view-license-btn"
+                        id="viewLicenseBtn"
+                    >
+                        <i class="fa-solid fa-eye"></i>
+                        View License
+                    </button>
+
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn-cancel"
+                        data-close-license-modal
+                    >
+                        Close
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- TOAST -->
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
+<script>
+    const adminToken = sessionStorage.getItem("adminToken");
+
+    if (!adminToken) {
+        window.location.replace("admin-login.html");
+    }
+</script>
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
